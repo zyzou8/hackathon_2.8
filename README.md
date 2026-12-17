@@ -19,6 +19,14 @@ structures only, so read it together with the matched share. These are local sco
 | Qwen3-VL-2B, author's LoRA | 80.1% | 0.0921 | 0.367 | 0.471 / 0.476 / 0.631 | 0.600 / 0.731 / 1.207 | 3.91 | 115.8 |
 | Copy nearest training structure | 24.4% | 0.1982 | 0.837 | 0.625 / 0.727 / 0.981 | 1.076 / 1.581 / 2.184 | 11.37 | 339.0 |
 
+## Official JARVIS-Leaderboard benchmark (c2db STEM)
+Scored locally with the leaderboard's `rebuild.py`; not yet submitted or merged.
+
+| Entry | RMSD | MAE a / b / c (Å) | MAE γ (°) |
+|---|---|---|---|
+| Qwen3-VL-8B wide LoRA (ours) | 0.0593 | 0.178 / 0.202 / 0.303 | 1.45 |
+| MicroscopyGPT Qwen3-VL-8B (existing) | 0.1101 | 0.336 / 0.401 / 0.617 | 4.60 |
+
 ## Wider Qwen LoRA
 Qwen3-VL-8B, LoRA r=16/alpha=16 on vision, attention and MLP layers, 5 epochs, no retrieval.
 Compared with the author's recipe (r=8, language MLP only): RMSD 0.0656 to 0.0594, matched 87.8% to 93.5%.
