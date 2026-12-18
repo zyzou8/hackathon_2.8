@@ -1,9 +1,34 @@
 # Task 2.8: STEM image to 2D crystal structure
 
+Team: Yuxi Zhang and Zhuoyang Zou, Penn State. Predict the full 2D crystal structure (lattice, atom types,
+fractional coordinates) from a 256x256 STEM image of a C2DB material. Dataset:
+[knc6/microscopygpt-c2db-stem](https://huggingface.co/datasets/knc6/microscopygpt-c2db-stem)
+(3,155 train, 352 test; we train on the train split only).
+
+## Task targets
+| Target | Required | Ours (Qwen3-VL-8B wide LoRA) |
+|---|---|---|
+| MAE of lattice parameter a | below 0.3 | 0.178 (met) |
+| RMSD, JARVIS-Leaderboard metric (normalized) | below 0.1 | 0.0593 (met) |
+| RMSD in Å, matched structures only (local) | below 0.1 Å | 0.241 Å (not met; 93.5% matched) |
+
+The leaderboard metric is the normalized RMS distance from `StructureMatcher.get_rms_dist`, so the
+second row is the one the official benchmark ranks. Read in Å, our matched-structure RMSD is above 0.1.
+
+## Reproduce
+Environment: `environment.yml` (conda) or `Dockerfile` (the Docker image has not been built or run by us).
+
+    conda env create -f environment.yml && conda activate stem2struct
+    bash run.sh              # rebuild the shipped adapter, predict the 352 test images, score
+    TRAIN=1 bash run.sh      # retrain the adapter first (single A100)
+
+`run.sh` writes `out/preds_qwen3vl8b_wide.jsonl`. `leaderboard/make_official.py` converts predictions to the
+official `csv.zip` files.
+
 ## Leaderboard (test split, 352 structures)
 Sorted by RMSD (leaderboard metric, normalized; lower is better). RMSD is averaged over matched
 structures only, so read it together with the matched share. These are local scores, computed with
-`fewshot/lb_metrics.py`; nothing has been submitted to JARVIS-Leaderboard.
+`fewshot/lb_metrics.py`; the official-benchmark entry is described below.
 
 | Method | Matched | RMSD (leaderboard, normalized) | RMSD (Å) | MAE a / b / c (Å) | MSE a / b / c (Å²) | MAE γ (°) | MSE γ (°²) |
 |---|---|---|---|---|---|---|---|
@@ -20,7 +45,7 @@ structures only, so read it together with the matched share. These are local sco
 | Copy nearest training structure | 24.4% | 0.1982 | 0.837 | 0.625 / 0.727 / 0.981 | 1.076 / 1.581 / 2.184 | 11.37 | 339.0 |
 
 ## Official JARVIS-Leaderboard benchmark (c2db STEM)
-Scored locally with the leaderboard's `rebuild.py`; not yet submitted or merged.
+Scored with the leaderboard's `rebuild.py`. Submitted as pull request #49 to atomgptlab/jarvis_leaderboard, merged into `develop` on 2026-12-18; it shows on the website after `develop` is merged into `main` and the site is redeployed.
 
 | Entry | RMSD | MAE a / b / c (Å) | MAE γ (°) |
 |---|---|---|---|
